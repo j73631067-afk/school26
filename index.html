@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduNest - University Management System</title>
+<meta name="theme-color" content="rgb(79, 70, 229)">
+<script>try { var t = localStorage.getItem("en_theme");
+ if (t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches))
+  document.documentElement.classList.add("dark"); } catch (e) {}</script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config = { darkMode: "class" };</script>
+<style>.hidden { display: none; }</style>
+<style type="text/tailwindcss">
+
+@layer base {
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html.dark { color-scheme: dark; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; }
+  button:disabled { @apply cursor-not-allowed opacity-50; }
+}
+@layer components {
+  .lbl { @apply mb-1 block text-sm font-medium; }
+  .inp { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base leading-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm dark:border-slate-600 dark:bg-slate-800; }
+  .err { @apply text-sm text-red-600 empty:hidden dark:text-red-400; }
+  .btn, .btn2 { @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors sm:min-h-0; }
+  .btn { @apply bg-indigo-600 text-white hover:bg-indigo-700; }
+  .btn2 { @apply border border-slate-300 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800; }
+  .card { @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800; }
+  .chip { @apply rounded-full border border-slate-300 px-3 py-1.5 text-sm transition-colors dark:border-slate-600; }
+  .chip.on { @apply border-indigo-600 bg-indigo-600 text-white; }
+  .nl { @apply text-sm font-medium text-slate-600 hover:text-indigo-600 dark:text-slate-300; }
+  .ro .edit, .ro .del, .ro .pay { @apply hidden; }
+}
+
+
+.dark .dash { background: rgb(10, 26, 63); color: rgb(125, 211, 252); min-height: calc(100vh - 64px); }
+.dark .dash *, .dark #modal * { border-color: rgb(30, 58, 138); }
+.dark .dash .card, .dark #modal .card { background: rgb(15, 42, 94); border-color: rgb(30, 64, 175); color: rgb(125, 211, 252); }
+.dark .dash h1, .dark .dash h2, .dark .dash h3, .dark .dash th, .dark .dash b, .dark #modal h3, .dark #modal b { color: rgb(186, 230, 253); }
+.dark .dash [class*="text-slate-"], .dark #modal [class*="text-slate-"] { color: rgb(212, 160, 23); }
+.dark .dash .text-indigo-600, .dark #modal .text-indigo-600 { color: rgb(56, 189, 248); }
+.dark .dash .inp, .dark #modal .inp { background: rgb(10, 26, 63); border-color: rgb(30, 64, 175); color: rgb(224, 242, 254); }
+.dark .dash .inp::placeholder, .dark #modal .inp::placeholder { color: rgb(56, 189, 248); opacity: .55; }
+.dark .dash .btn, .dark #modal .btn, .dark .dash .bg-indigo-600 { background: rgb(37, 99, 235); }
+.dark .dash .btn:hover, .dark #modal .btn:hover { background: rgb(29, 78, 216); }
+.dark .dash .btn2, .dark #modal .btn2 { border-color: rgb(37, 99, 235); color: rgb(125, 211, 252); }
+.dark .dash .btn2:hover, .dark #modal .btn2:hover, .dark .dash .nv:hover { background: rgb(18, 51, 122); }
+.dark .dash .chip { border-color: rgb(37, 99, 235); }
+.dark .dash .chip.on { background: rgb(37, 99, 235); color: rgb(255, 255, 255); }
+.dark .dash .bg-slate-200, .dark .dash .dark\:bg-slate-700 { background-color: rgb(30, 58, 138); }
+
+.owner-view .add, .owner-view .edit, .owner-view .del, .owner-view .pay, .owner-view .rstpw, .owner-view .addItem, .owner-view .rmItem,
+.owner-view .resolveAlert, .owner-view .delNotice, .owner-view #newNotice, .owner-view #newAlert, .owner-view #aSave, .owner-view #aAll,
+.owner-view #rSave, .owner-view #doPromo, .owner-view .phase, .owner-view .enqDone { display: none !important; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans">
+
+<header class="sticky z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-700" style="top:env(safe-area-inset-top,0px)">
+  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+    <a id="brand" href="#home" class="flex items-center gap-2 font-bold text-lg min-w-0"><span class="grid place-items-center w-8 h-8 rounded-lg bg-indigo-600 text-white">E</span>EduNest</a>
+    <nav class="hidden md:flex items-center gap-6">
+      <a class="nl" href="#home">Home</a><a class="nl" href="#about">About</a><a class="nl" href="#enquire">Enquire</a><a class="nl" href="#contact">Contact</a>
+    </nav>
+    <div class="flex items-center gap-2"><div class="hidden md:flex items-center gap-2" id="navAuth"></div><button class="themeBtn btn2 !px-3 !py-1.5" aria-label="Switch between light and dark mode">🌙</button><button id="burger" class="md:hidden btn2 !px-3 !py-1.5" aria-label="Menu">☰</button></div>
+  </div>
+  <div id="mnav" class="hidden md:hidden border-t border-slate-200 dark:border-slate-700 px-4 py-3 space-y-3">
+    <a class="nl block" href="#home">Home</a><a class="nl block" href="#about">About</a><a class="nl block" href="#enquire">Enquire</a><a class="nl block" href="#contact">Contact</a>
+    <div class="flex gap-2 pt-2" id="navAuthM"></div>
+  </div>
+</header>
+
+<main class="flex-1">
+
+
+<section data-view="home">
+  <div class="max-w-6xl mx-auto px-4 pt-16 pb-14 grid md:grid-cols-2 gap-10 items-center">
+    <div>
+      <span class="inline-block rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold px-3 py-1">Built for universities</span>
+      <h1 class="mt-4 text-4xl md:text-5xl font-extrabold leading-tight">Run your whole university from one calm dashboard.</h1>
+      <p class="mt-4 text-lg text-slate-600 dark:text-slate-300">Admissions, attendance, results, fees and student communication, all in one place, so your staff spend time teaching instead of chasing paperwork.</p>
+      <div class="mt-7 flex flex-wrap gap-3"><a href="#ownersignup" class="btn">Start free trial</a><a href="#enquire" class="btn2">Enquire about a university</a></div>
+      <p class="mt-3 text-sm text-slate-500">No credit card required · Set up in minutes</p>
+    </div>
+    <div class="card !p-5">
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="rounded-xl bg-indigo-50 dark:bg-indigo-950 p-4"><div class="text-3xl font-bold text-indigo-600">98%</div><div class="text-sm">Attendance captured daily</div></div>
+        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950 p-4"><div class="text-3xl font-bold text-emerald-600">3x</div><div class="text-sm">Faster transcripts</div></div>
+        <div class="rounded-xl bg-amber-50 dark:bg-amber-950 p-4"><div class="text-3xl font-bold text-amber-600">24/7</div><div class="text-sm">Student portal access</div></div>
+        <div class="rounded-xl bg-rose-50 dark:bg-rose-950 p-4"><div class="text-3xl font-bold text-rose-600">40%</div><div class="text-sm">Less time on admin</div></div>
+      </div>
+      <p class="text-xs text-slate-500 mt-3 text-center">Illustrative figures for demonstration.</p>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 py-12">
+    <h2 class="text-3xl font-bold text-center">Everything a university needs</h2>
+    <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5" id="features"></div>
+  </div>
+
+  <div class="bg-white dark:bg-slate-800 border-y border-slate-200 dark:border-slate-700 py-12">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center">Simple pricing</h2>
+      <div class="mt-8 grid md:grid-cols-3 gap-5" id="plans"></div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 py-14 text-center">
+    <h2 class="text-3xl font-bold">Ready to simplify campus life?</h2>
+    <p class="mt-2 text-slate-600 dark:text-slate-300">Create your university account and finish onboarding in under five minutes.</p>
+    <a href="#ownersignup" class="btn mt-6">Create your account</a>
+  </div>
+</section>
+
+<section data-view="about" class="hidden max-w-4xl mx-auto px-4 py-14">
+  <h1 class="text-4xl font-extrabold">About EduNest</h1>
+  <p class="mt-4 text-lg text-slate-600 dark:text-slate-300">We believe great universities run on clear information. EduNest brings records, communication and finances together so administrators, lecturers and students always see the same picture.</p>
+  <div class="mt-8 grid sm:grid-cols-3 gap-5">
+    <div class="card"><h3 class="font-semibold">Our mission</h3><p class="text-sm mt-2 text-slate-600 dark:text-slate-300">Remove administrative friction so educators can focus on learners.</p></div>
+    <div class="card"><h3 class="font-semibold">Our approach</h3><p class="text-sm mt-2 text-slate-600 dark:text-slate-300">Simple tools, fast onboarding and clear reports that need no training manual.</p></div>
+    <div class="card"><h3 class="font-semibold">Our promise</h3><p class="text-sm mt-2 text-slate-600 dark:text-slate-300">Your data stays yours, with role-based access for every person in the school.</p></div>
+  </div>
+  <div class="mt-10 card"><h2 class="text-xl font-bold">Who we serve</h2>
+    <p class="mt-2 text-slate-600 dark:text-slate-300">Universities and colleges of any size, from a single campus to a multi-campus institution. Owners set up the university, administrators run it day to day, lecturers record attendance and scores, and students follow their progress and fees from their phones.</p></div>
+</section>
+
+<section data-view="enquire" class="hidden max-w-6xl mx-auto px-4 py-14">
+  <h1 class="text-3xl font-extrabold">Enquire about a university</h1>
+  <p class="mt-2 text-slate-600 dark:text-slate-300">See the universities on EduNest and the faculties and programmes on offer, then send your question straight to the university.</p>
+  <div class="mt-8 grid lg:grid-cols-5 gap-6">
+    <div class="lg:col-span-3 space-y-8">
+      <div><h2 class="text-xl font-bold">Universities</h2><div id="uniList" class="mt-3 grid sm:grid-cols-2 gap-4"></div></div>
+      <div><h2 class="text-xl font-bold">Faculties and programmes</h2><p class="text-sm text-slate-600 dark:text-slate-300 mt-1">Available at every university, from 100 Level to 500 Level and Postgraduate.</p><div id="uniCatalog" class="mt-3"></div></div>
+    </div>
+    <form id="fEnquire" class="card lg:col-span-2 space-y-4 h-fit" novalidate>
+      <h2 class="text-xl font-bold">Send an enquiry</h2>
+      <div><label class="lbl">University</label><select name="sc" class="inp"></select></div>
+      <div><label class="lbl">Your name</label><input name="name" class="inp" autocomplete="name"></div>
+      <div><label class="lbl">Email or phone number</label><input name="contact" class="inp" autocomplete="email"></div>
+      <div class="grid sm:grid-cols-2 gap-3"><div><label class="lbl">Faculty</label><select name="faculty" class="inp"></select></div><div><label class="lbl">Programme</label><select name="dept" class="inp"></select></div></div>
+      <div><label class="lbl">Your question</label><textarea name="message" rows="4" class="inp" placeholder="Admission requirements, fees, start dates…"></textarea></div>
+      <p class="err"></p><button class="btn w-full">Send enquiry</button>
+    </form>
+  </div>
+</section>
+
+<section data-view="reset" class="hidden max-w-md mx-auto px-4 py-14">
+  <div class="card space-y-4">
+    <h1 class="text-2xl font-bold">Start fresh</h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300">This erases everything EduNest has saved in this browser: universities, accounts, students, lecturers, records, enquiries and invite codes. It cannot be undone.</p>
+    <button id="doReset" class="btn w-full">Erase everything and start again</button>
+    <p class="text-sm text-center"><a class="text-indigo-600" href="#home">Cancel</a></p>
+  </div>
+</section>
+
+
+<section data-view="contact" class="hidden max-w-5xl mx-auto px-4 py-14 grid md:grid-cols-2 gap-10">
+  <div>
+    <h1 class="text-4xl font-extrabold">Contact us</h1>
+    <p class="mt-4 text-slate-600 dark:text-slate-300">Questions about plans, migration for your university? Send a message and our team will reply within one business day.</p>
+    <ul class="mt-6 space-y-2 text-sm"><li>✉️ edunest@gmail.com</li><li>📞 +234 907 211 0548</li><li>🕘 Mon-Fri, 8am-5pm</li></ul>
+  </div>
+  <form id="fContact" class="card space-y-4" novalidate>
+    <div><label class="lbl">Full name</label><input name="name" class="inp" autocomplete="name"></div>
+    <div><label class="lbl">Email</label><input name="email" type="email" class="inp" autocomplete="email"></div>
+    <div><label class="lbl">Message</label><textarea name="msg" rows="4" class="inp"></textarea></div>
+    <p class="err"></p><button class="btn w-full">Send message</button>
+  </form>
+</section>
+
+<section data-view="signup" class="hidden max-w-md mx-auto px-4 py-14">
+  <form id="fSignup" class="card space-y-4" novalidate>
+    <h1 class="text-2xl font-bold">Create your administrator account</h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300">For administrators invited by a school owner. You will run the university day to day and give lecturers and students their portal codes.</p>
+    <div><label class="lbl">Full name</label><input name="name" class="inp" autocomplete="name"></div>
+    <div><label class="lbl">Email address</label><input name="email" type="email" class="inp" autocomplete="email"></div>
+    <div><label class="lbl">Invite code from your school owner</label><input name="invite" class="inp uppercase" placeholder="ADM-XXXX-XXXX" autocomplete="off"><p class="text-xs text-slate-500 mt-1">Your school owner creates this code in their dashboard.</p></div>
+    <div><label class="lbl">Password</label><input name="pw" type="password" class="inp" autocomplete="new-password" placeholder="8+ characters with a number"></div>
+    <div><label class="lbl">Confirm password</label><input name="pw2" type="password" class="inp" autocomplete="new-password"></div>
+    <label class="flex gap-2 text-sm"><input type="checkbox" name="terms"> I agree to the Terms and Privacy Policy</label>
+    <p class="err"></p><button class="btn w-full">Create account</button>
+    <p class="text-sm text-center">Already registered? <a class="text-indigo-600 font-medium" href="#admin">Administrator log in</a></p>
+  </form>
+</section>
+
+
+<section data-view="ownersignup" class="hidden max-w-md mx-auto px-4 py-14">
+  <form id="fOwnerSignup" class="card space-y-4" novalidate>
+    <div class="text-4xl">🏛️</div><h1 class="text-2xl font-bold">Create your owner account</h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300">For school owners. You will log in with your email or phone number and a password, with no school code, name your university, set everything up, and see everything in it in view-only mode. Your administrator joins later with an invite code.</p>
+    <div><label class="lbl">Full name</label><input name="name" class="inp" autocomplete="name"></div>
+    <div><label class="lbl">University name</label><input name="uname" class="inp" placeholder="e.g. Lagos Tech University"></div>
+    <div><label class="lbl">Email or phone number</label><input name="ident" class="inp" autocomplete="username" placeholder="you@example.com or +234…"></div>
+    <div><label class="lbl">Password</label><input name="pw" type="password" class="inp" autocomplete="new-password" placeholder="8+ characters with a number"></div>
+    <div><label class="lbl">Confirm password</label><input name="pw2" type="password" class="inp" autocomplete="new-password"></div>
+    <label class="flex gap-2 text-sm"><input type="checkbox" name="terms"> I agree to the Terms and Privacy Policy</label>
+    <p class="err"></p><button class="btn w-full">Create owner account</button>
+    <p class="text-sm text-center">Already registered? <a class="text-indigo-600 font-medium" href="#owner">Owner log in</a></p>
+  </form>
+</section>
+
+<section data-view="login" class="hidden max-w-5xl mx-auto px-4 py-14">
+  <h1 class="text-3xl font-extrabold text-center">Choose your portal</h1>
+  <p class="mt-2 text-center text-slate-600 dark:text-slate-300">Every group has its own link, login page and dashboard.</p>
+  <div id="portalCards" class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+</section>
+
+<section data-view="verify" class="hidden max-w-md mx-auto px-4 py-14">
+  <form id="fVerify" class="card space-y-4" novalidate>
+    <h1 class="text-2xl font-bold">Verify your email</h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300">We sent a 6-digit code to <b id="vEmail"></b>. It expires in 10 minutes.</p>
+    <input name="code" inputmode="numeric" maxlength="6" class="inp text-center text-2xl tracking-[.5em]" placeholder="······" autocomplete="one-time-code">
+    <p class="err"></p><button class="btn w-full">Verify email</button>
+    <p class="text-sm text-center">No code? <button type="button" id="resend" class="text-indigo-600 font-medium">Resend</button> · <button type="button" class="logout text-slate-500">Use another account</button></p>
+  </form>
+</section>
+
+<section data-view="forgot" class="hidden max-w-md mx-auto px-4 py-14">
+  <form id="fForgot" class="card space-y-4" novalidate>
+    <h1 class="text-2xl font-bold">Reset password</h1>
+    <div><label class="lbl">Account email or phone number</label><input name="email" class="inp"></div>
+    <div id="rstStep" class="hidden space-y-4">
+      <div><label class="lbl">6-digit code</label><input name="code" inputmode="numeric" maxlength="6" class="inp"></div>
+      <div><label class="lbl">New password</label><input name="pw" type="password" class="inp" autocomplete="new-password"></div>
+    </div>
+    <p class="err"></p><button class="btn w-full" id="rstBtn">Send reset code</button>
+    <p class="text-sm text-center"><a class="text-indigo-600" href="#admin">Back to administrator login</a></p>
+  </form>
+</section>
+
+<section data-view="onboarding" class="hidden max-w-4xl mx-auto px-4 py-10">
+  <div class="mb-6">
+    <h1 class="text-2xl font-extrabold">Let's set up your university</h1>
+    <p class="text-sm text-slate-500">Six short steps. Everything can be edited later from the dashboard.</p>
+    <div class="mt-4 h-2 rounded-full bg-slate-200 dark:bg-slate-700"><div id="bar" class="h-2 rounded-full bg-indigo-600 transition-all"></div></div>
+    <p id="stepNo" class="mt-2 text-sm font-medium"></p>
+  </div>
+  <div class="grid md:grid-cols-[190px_1fr] gap-6">
+    <ol id="stepList" class="hidden md:block space-y-2 text-sm"></ol>
+    <div class="card space-y-5">
+      <div class="ob" data-s="1"><h2 class="text-xl font-bold">About your institution</h2>
+        <div class="mt-4 grid sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2"><label class="lbl">University name</label><input id="sName" class="inp"></div>
+          <div class="sm:col-span-2"><label class="lbl">Motto (optional)</label><input id="sMotto" class="inp"></div>
+          <div><label class="lbl">Phone</label><input id="sPhone" class="inp" inputmode="tel"></div>
+          <div class="sm:col-span-2"><label class="lbl">Address</label><input id="sAddr" class="inp"></div>
+          <div class="sm:col-span-2"><label class="lbl">University logo (optional)</label><input id="sLogo" type="file" accept="image/*" class="text-sm max-w-full"><p class="text-xs text-slate-500 mt-1">If you skip this, your university's initials are shown instead.</p></div>
+        </div></div>
+      <div class="ob hidden" data-s="2"><h2 class="text-xl font-bold">Academic calendar</h2>
+        <div class="mt-4 grid sm:grid-cols-2 gap-4">
+          <div><label class="lbl">Session</label><input id="sSes" class="inp" value="2026/2027"></div>
+          <div><label class="lbl">Calendar</label><select id="sTerms" class="inp"><option value="3">Three terms</option><option value="2">Two semesters</option></select></div>
+          <div><label class="lbl">Current period</label><select id="sCur" class="inp"><option value="1">First</option><option value="2">Second</option><option value="3">Third</option></select></div>
+          <div></div>
+          <div><label class="lbl">Starts</label><input id="sStart" type="date" class="inp"></div>
+          <div><label class="lbl">Ends</label><input id="sEnd" type="date" class="inp"></div>
+        </div></div>
+      <div class="ob hidden" data-s="3"><h2 class="text-xl font-bold">Grading</h2>
+        <p class="text-sm text-slate-500 mt-1">Split the 100 marks between continuous assessment and the exam.</p>
+        <div class="mt-4 grid grid-cols-2 gap-4">
+          <div><label class="lbl">Continuous assessment (max)</label><input id="gCa" type="number" class="inp" value="40"></div>
+          <div><label class="lbl">Exam (max)</label><input id="gEx" type="number" class="inp" value="60"></div>
+        </div>
+        <p id="gradeNote" class="mt-4 text-sm text-slate-600 dark:text-slate-300">Grades: A 70+, B 60+, C 50+, D 45+, E 40+, F below 40.</p></div>
+      <div class="ob hidden" data-s="4"><h2 class="text-xl font-bold">Fees</h2>
+        <p class="text-sm text-slate-500 mt-1">Enter the amount charged per period. Leave unused items empty.</p>
+        <div class="mt-4"><label class="lbl">Currency symbol</label><select id="sCurr" class="inp !w-40"><option>₦</option><option>$</option><option>£</option><option>€</option><option>GH₵</option><option>KSh</option><option>R</option></select></div>
+        <div id="feeRows" class="mt-4 space-y-3"></div></div>
+      <p class="err" id="obErr"></p>
+      <div class="flex justify-between"><button id="obBack" class="btn2">Back</button><button id="obNext" class="btn">Continue</button></div>
+    </div>
+  </div>
+</section>
+
+<section data-view="dashboard" class="hidden dash">
+  <div class="max-w-7xl mx-auto px-4 py-6 lg:flex gap-6">
+    <div id="sideBackdrop" class="hidden fixed inset-0 z-30 bg-black/50 lg:hidden"></div>
+    <aside id="side" class="hidden lg:block fixed lg:static inset-y-0 left-0 z-40 lg:z-auto w-80 max-w-[86vw] lg:w-60 lg:max-w-none overflow-y-auto lg:overflow-visible p-3 lg:p-0 shrink-0"><nav id="sideNav" class="card !p-3 space-y-0.5 min-h-full lg:min-h-0 lg:sticky" style="top:80px"></nav></aside>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div><h1 id="mTitle" class="text-2xl font-extrabold"></h1><p id="mSub" class="text-sm text-slate-500"></p></div>
+        <div class="flex gap-2"><button id="menuBtn" class="btn2 lg:!hidden">☰</button><span id="mAct"></span></div>
+      </div>
+      <div id="banner"></div>
+      <div id="mBody"></div>
+    </div>
+  </div>
+</section>
+<div id="modal" class="hidden fixed inset-0 z-40 bg-black/50 items-center justify-center p-4">
+  <div class="card w-full max-w-xl max-h-[90vh] overflow-y-auto"><h3 id="mdT" class="font-bold text-lg mb-3"></h3><form id="mdF" class="space-y-3" novalidate></form></div>
+</div>
+
+</main>
+
+<footer class="border-t border-slate-200 dark:border-slate-700 py-8 text-center text-sm text-slate-500">
+  © 2026 EduNest · <a class="hover:text-indigo-600" href="#about">About</a> · <a class="hover:text-indigo-600" href="#contact">Contact</a> · <a class="hover:text-indigo-600" href="#enquire">Enquire</a><br class="sm:hidden"> · Portals: <a class="hover:text-indigo-600" href="#student">Student</a> · <a class="hover:text-indigo-600" href="#lecturer">Lecturer</a> · <a class="hover:text-indigo-600" href="#admin">Admin</a> · <a class="hover:text-indigo-600" href="#owner">Owner</a> · <a class="hover:text-indigo-600" href="#reset">Reset data</a>
+</footer>
+<div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-6 z-30 max-w-sm w-[90%] rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 text-sm shadow-lg text-center"></div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="scripts/localstorage.js"></script>
+<script src="scripts/academic.js"></script>
+<script src="scripts/marketing.js"></script>
+<script src="scripts/verification.js"></script>
+<script src="scripts/setup.js"></script>
+<script src="scripts/schoolmain.js"></script>
+<script src="scripts/usernames.js"></script>
+<script src="scripts/attendance.js"></script>
+<script src="scripts/dashboard.js"></script>
+<script src="scripts/enquires.js"></script>
+<script src="scripts/portals.js"></script>
+<script src="scripts/security.js"></script>
+</body>
+</html>
